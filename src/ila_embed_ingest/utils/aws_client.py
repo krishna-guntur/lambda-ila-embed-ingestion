@@ -86,9 +86,9 @@ def insert_s3_vector(embedding: dict):
 
 def insert_s3_embed_metadata(metadata: dict):
     s3_client = aws_session.client("s3", region_name="us-east-1")
+    metadata["source"] = metadata["source"].replace(os.getenv("INPUT_PREFIX"), "")
     json_dict = json.dumps(metadata, indent=4)
-    json_dict["source"] = json_dict["source"].replace(os.getenv("INPUT_PREFIX"), "")
-
+    
     s3_client.put_object(
         Bucket=os.getenv("S3_METADATA_BUCKET"),
         Key=f"{os.getenv('S3_METADATA_EMBED_KEY')}{metadata["chunk_id"]}.json",
