@@ -3,12 +3,12 @@ import logging
 from urllib.parse import unquote_plus
 import time
 
-from ila_embed_ingest.utils.aws_client import get_s3_client, move_to_processed
+from ila_embed_ingest.utils.aws_client import get_s3_client, move_to_processed, insert_s3_vector, insert_s3_embed_metadata
 
 from ila_embed_ingest.ingestion.chunker import chunker
 from ila_embed_ingest.ingestion.emdedder import embedder
 from ila_embed_ingest.ingestion.loader import load_pdf
-from ila_embed_ingest.ingestion.opensearch_ingestion import put_opensearch
+
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -35,7 +35,7 @@ def lambda_handler(event, context):
 
             pdf_content = response["Body"].read()
             logger.info("Loaded PDF from s3://%s/%s", bucket, object_key)
-            pages = load_pdf(pdf_content)
+            pages = load_pdf(pdf_content, source=object_key)
             chunks = chunker(pages)
             logger.info(
                 "Extracted %d page(s) and created %d chunk(s)",
@@ -50,13 +50,21 @@ def lambda_handler(event, context):
                     "chunk_id": chunk["chunk_id"],
                     "source": chunk["source"],
                     "page_number": chunk["page_number"],
-                    "content": chunk["content"],
-                    "embedding": emdebbing,
+                    "embedding": emdebbing
                 }
 
-                put_opensearch(embed_dict)
+                meta_dict = {
+                    "chunk_id": chunk["chunk_id"],
+                    "source": chunk["source"],
+                    "page_number": chunk["page_number"],
+                    "content": chunk["content"]
+                }
+
+                insert_s3_embed_metadata(meta_dict)
+
+                insert_s3_vector(embed_dict)
                 indexed_chunks += 1
-                time.sleep(3)
+                time.sleep(6.2)
 
             
             logger.info(

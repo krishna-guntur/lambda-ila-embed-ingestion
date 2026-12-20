@@ -1,5 +1,6 @@
 import boto3
 from opensearchpy import OpenSearch, RequestsHttpConnection, AWSV4SignerAuth
+import json
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -14,6 +15,7 @@ def get_bedrock_client():
     embed_model = aws_session.client("bedrock-runtime", region_name="us-east-1")
     return embed_model
 
+# NOT IN USE
 def get_opensearch_client():
     credentials = aws_session.get_credentials()
     OPENSEARCH_HOST = os.getenv("OPENSEARCH_HOST")
@@ -66,3 +68,33 @@ def move_to_processed(bucket: str, objectKey: str):
         Bucket=bucket,
         Key=objectKey
     )
+
+def insert_s3_vector(embedding: dict):
+    s3_vec_client = aws_session.client("s3vectors", region_name="us-east-1")
+    s3_vec_client.put_vectors(
+        vectorBucketName=os.getenv("S3_VECTOR_BUCKET"),
+        indexName=os.getenv("S3_EMBED_INDEX"),
+        vectors=[{
+            "key": embedding["chunk_id"],
+            "data": {"float32": embedding["embedding"]},
+            "metadata": {
+                "source": embedding["source"],
+                "page_number": embedding["page_number"]
+            },
+        }],
+    )
+
+def insert_s3_embed_metadata(metadata: dict):
+    s3_client = aws_session.client("s3", region_name="us-east-1")
+    json_dict = json.dumps(metadata, indent=4)
+    json_dict["source"] = json_dict["source"].replace(os.getenv("INPUT_PREFIX"), "")
+
+    s3_client.put_object(
+        Bucket=os.getenv("S3_METADATA_BUCKET"),
+        Key=f"{os.getenv('S3_METADATA_EMBED_KEY')}{metadata["chunk_id"]}.json",
+        Body=json_dict,
+        ContentType="application/json"
+    )
+
+
+

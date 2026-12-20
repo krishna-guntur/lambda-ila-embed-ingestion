@@ -4,11 +4,11 @@ from pathlib import Path
 from pypdf import PdfReader
 
 
-def load_pdf(filename: Path | bytes) -> list[dict[str, str | int]]:
+def load_pdf(filename: Path | bytes, source: str | None = None) -> list[dict[str, str | int]]:
 
     pages = []
 
-    source = str(filename)
+    source = source or str(filename)
     pdf_file = BytesIO(filename) if isinstance(filename, bytes) else filename
     reader = PdfReader(pdf_file)
     for pagenumber, page in enumerate(reader.pages, start=1):
