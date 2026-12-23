@@ -67,21 +67,6 @@ Set these variables in the Lambda environment. A local `.env` file can be used d
 | `S3_METADATA_BUCKET` | Regular S3 bucket for chunk JSON objects. |
 | `S3_METADATA_EMBED_KEY` | Prefix for chunk JSON keys; include a trailing `/`. |
 
-Example values (replace these with your own):
-
-```dotenv
-AWS_REGION_NAME=us-east-1
-EMBEDDING_MODEL=amazon.nova-2-multimodal-embeddings-v1:0
-EMBEDDING_DIMENSIONS=1024
-S3_BUCKET=your-source-bucket
-INPUT_PREFIX=ingestion-input/
-PROCESSED_PREFIX=processed/
-S3_VECTOR_BUCKET=your-vector-bucket
-S3_EMBED_INDEX=your-vector-index
-S3_METADATA_BUCKET=your-chunk-metadata-bucket
-S3_METADATA_EMBED_KEY=metadata/
-```
-
 ## Local setup
 
 Install `uv`, then run from this directory:
